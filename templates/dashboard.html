@@ -1,0 +1,271 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<!-- 1. HEADER WALLET & INFO ASET -->
+<div class="header-wallet">
+    <!-- Profil User -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <small class="d-block opacity-75 fw-light">Halo, {{ session.user|capitalize }}</small>
+            <span class="fw-bold h5 mb-0">{{ session.role|upper }} KKM</span>
+        </div>
+        <div class="bg-white bg-opacity-25 rounded-circle p-2">
+            <i class="fas fa-user text-white"></i>
+        </div>
+    </div>
+
+    <!-- Saldo Utama -->
+    <div class="mb-3">
+        <small class="opacity-75 fw-light">Saldo KAS Tunai</small>
+        <h1 class="fw-bold display-5 mt-1">Rp {{ "{:,}".format(saldo or 0).replace(',','.') }}</h1>
+    </div>
+
+    <!-- INFORMASI ASET & HUTANG (Tampilan Baru) -->
+    <div class="d-flex gap-3">
+        
+        <!-- 1. Info Tagihan Air (Belum Bayar) -->
+        {% if hutang > 0 %}
+        <div class="bg-dark bg-opacity-10 rounded-4 px-3 py-2 d-flex align-items-center flex-fill">
+            <div class="me-2 bg-white bg-opacity-25 rounded-circle p-1 d-flex justify-content-center align-items-center" style="width:30px;height:30px;">
+                <i class="fas fa-tint text-warning" style="font-size: 12px;"></i>
+            </div>
+            <div class="lh-1">
+                <span class="d-block fw-bold small">{{ hutang }} Tagihan</span>
+                <small class="opacity-75" style="font-size: 9px;">Belum Bayar Air</small>
+            </div>
+        </div>
+        {% else %}
+        <div class="bg-dark bg-opacity-10 rounded-4 px-3 py-2 d-flex align-items-center flex-fill">
+            <i class="fas fa-check-circle text-success me-2"></i>
+            <small style="font-size: 10px;">Tagihan Air Lunas</small>
+        </div>
+        {% endif %}
+
+        <!-- 2. Info Uang Dipinjam (Aset Piutang) -->
+        {% if total_piutang > 0 %}
+        <div class="bg-dark bg-opacity-10 rounded-4 px-3 py-2 d-flex align-items-center flex-fill border border-warning border-opacity-25">
+            <div class="me-2 bg-dark bg-opacity-25 rounded-circle p-1 d-flex justify-content-center align-items-center" style="width:30px;height:30px;">
+                <i class="fas fa-hand-holding-usd text-warning" style="font-size: 12px;"></i>
+            </div>
+            <div class="lh-1">
+                <span class="d-block fw-bold small">Rp {{ "{:,}".format(total_piutang).replace(',','.') }}</span>
+                <small class="opacity-75" style="font-size: 9px;">Aset Dipinjam</small>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 2. MENU GRID NAVIGATION -->
+<!-- 2. MENU GRID NAVIGATION -->
+<div class="menu-grid-container">
+    <div class="card-menu">
+        <div class="row text-center g-3">
+            <!-- Team -->
+            <div class="col-3">
+                <a href="/team" class="text-decoration-none text-dark d-block">
+                    <div class="bg-primary bg-opacity-10 rounded-4 p-3 mb-2 mx-auto" style="width: 50px; height: 50px; display: grid; place-items: center;">
+                        <i class="fas fa-users text-primary"></i>
+                    </div>
+                    <small class="fw-bold" style="font-size: 11px;">Team</small>
+                </a>
+            </div>
+            
+            <!-- Pinjam -->
+            <div class="col-3">
+                <a href="/pinjaman" class="text-decoration-none text-dark d-block">
+                    <div class="bg-warning bg-opacity-10 rounded-4 p-3 mb-2 mx-auto" style="width: 50px; height: 50px; display: grid; place-items: center;">
+                        <i class="fas fa-hand-holding-usd text-warning"></i>
+                    </div>
+                    <small class="fw-bold" style="font-size: 11px;">Pinjam</small>
+                </a>
+            </div>
+            
+            <!-- Gold -->
+            <div class="col-3">
+                <a href="/gold" class="text-decoration-none text-dark d-block">
+                    <div class="bg-danger bg-opacity-10 rounded-4 p-3 mb-2 mx-auto" style="width: 50px; height: 50px; display: grid; place-items: center;">
+                        <i class="fas fa-crown text-danger"></i>
+                    </div>
+                    <small class="fw-bold" style="font-size: 11px;">Gold</small>
+                </a>
+            </div>
+            
+            <!-- Validasi (SEKARANG TERBUKA UNTUK SEMUA) -->
+            <div class="col-3">
+                <a href="/validasi" class="text-decoration-none text-dark d-block position-relative">
+                    <div class="bg-success bg-opacity-10 rounded-4 p-3 mb-2 mx-auto" style="width: 50px; height: 50px; display: grid; place-items: center;">
+                        <i class="fas fa-check-double text-success"></i>
+                    </div>
+                    <small class="fw-bold" style="font-size: 11px;">Valid</small>
+                    
+                    <!-- Badge Notifikasi Merah jika ada yang pending -->
+                    {% if validasi_pending > 0 %}
+                    <span class="position-absolute top-0 end-0 badge rounded-pill bg-danger border border-white">
+                        {{ validasi_pending }}
+                    </span>
+                    {% endif %}
+                </a>
+            </div>
+            <!-- Menu Tunggakan -->
+            <div class="col-3">
+                <a href="/tunggakan" class="text-decoration-none text-dark d-block">
+                    <div class="bg-danger bg-opacity-10 rounded-4 p-3 mb-2 mx-auto" style="width: 50px; height: 50px; display: grid; place-items: center;">
+                        <i class="fas fa-file-invoice-dollar text-danger"></i>
+                    </div>
+                    <small class="fw-bold" style="font-size: 11px;">Hutang</small>
+                </a>
+            </div>
+            <!-- FITUR BARU: LAPORAN WA (Hanya Admin) -->
+            {% if session.role == 'admin' %}
+            <div class="col-3">
+                <a href="#" data-bs-toggle="modal" data-bs-target="#modalLaporanWA" class="text-decoration-none text-dark d-block">
+                    <div class="bg-info bg-opacity-10 rounded-4 p-3 mb-2 mx-auto" style="width: 50px; height: 50px; display: grid; place-items: center;">
+                        <i class="fas fa-bullhorn text-info"></i>
+                    </div>
+                    <small class="fw-bold" style="font-size: 11px;">Lapor WA</small>
+                </a>
+            </div>
+            {% endif %}
+            
+        </div>
+    </div>
+</div>
+<!-- 3. AKTIVITAS TERBARU -->
+<div class="container px-4 mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0 text-dark">Aktivitas Tagihan</h6>
+        <a href="/catat" class="text-decoration-none small text-primary fw-bold">Semua ></a>
+    </div>
+
+    {% if riwayat %}
+        {% for t in riwayat %}
+        <div class="card-transaksi">
+            <!-- Info Kiri -->
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" 
+                     style="width: 45px; height: 45px; background: {{ '#e8f5e9' if t.status=='LUNAS' else '#ffebee' }}; color: {{ '#2e7d32' if t.status=='LUNAS' else '#c62828' }}">
+                    <i class="fas {{ 'fa-check' if t.status=='LUNAS' else 'fa-clock' }}"></i>
+                </div>
+                <div>
+                    <h6 class="mb-0 fw-bold text-dark" style="font-size: 14px;">{{ t.nama }}</h6>
+                    <small class="text-muted d-block" style="font-size: 11px;">Tagihan {{ t.bulan }}</small>
+                </div>
+            </div>
+
+            <!-- Info Kanan & Tombol -->
+            <div class="text-end">
+                <span class="d-block fw-bold text-dark mb-1" style="font-size: 13px;">
+                    Rp {{ "{:,}".format(t.total_tagihan or 0).replace(',','.') }}
+                </span>
+                
+                <div class="d-flex justify-content-end gap-1">
+                    <!-- Tombol Detail -->
+                    <button type="button" class="btn btn-sm btn-light border text-secondary py-0 px-2" data-bs-toggle="modal" data-bs-target="#modalDetailTagihan{{ t.id }}">
+                        <i class="fas fa-info-circle"></i>
+                    </button>
+                    <!-- Tombol Edit Status -->
+                    <button type="button" class="btn btn-sm py-0 px-2 rounded-pill {{ 'btn-outline-success' if t.status=='LUNAS' else 'btn-outline-danger' }}" 
+                            style="font-size: 10px;" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#modalEdit{{ t.id }}">
+                        {{ t.status }}
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 1: EDIT STATUS (Inside Loop) -->
+        <div class="modal fade" id="modalEdit{{ t.id }}" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h6 class="modal-title fw-bold">Status Pembayaran</h6>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form action="/update_status_tagihan" method="POST" class="modal-body text-center">
+                        <input type="hidden" name="id" value="{{ t.id }}">
+                        <div class="d-grid gap-2">
+                            <button type="submit" name="status" value="LUNAS" class="btn btn-success rounded-pill fw-bold">LUNAS</button>
+                            <button type="submit" name="status" value="BELUM BAYAR" class="btn btn-outline-danger rounded-pill fw-bold">BELUM BAYAR</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 2: DETAIL TAGIHAN (Inside Loop) -->
+        <div class="modal fade" id="modalDetailTagihan{{ t.id }}" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+                <div class="modal-content">
+                    <div class="modal-header border-0">
+                        <h6 class="modal-title fw-bold">Rincian Tagihan</h6>
+                        <button class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body pt-0">
+                        <ul class="list-group list-group-flush small">
+                            <li class="list-group-item d-flex justify-content-between px-0"><span>Awal</span> <strong>{{ t.meter_awal }}</strong></li>
+                            <li class="list-group-item d-flex justify-content-between px-0"><span>Akhir</span> <strong>{{ t.meter_akhir }}</strong></li>
+                            <li class="list-group-item d-flex justify-content-between px-0"><span>Pakai</span> <strong>{{ t.pemakaian }} m³</strong></li>
+                        </ul>
+                        <div class="alert alert-light text-center mt-2 mb-0 py-2">
+                            <small>Total Bayar</small>
+                            <h5 class="fw-bold mb-0">Rp {{ "{:,}".format(t.total_tagihan) }}</h5>
+                        </div>
+                        <!-- Tombol WA -->
+                        {% if t.no_hp %}
+                        <div class="d-grid mt-3">
+                            <a href="https://wa.me/{{ t.no_hp }}?text=Tagihan Air Bulan {{ t.bulan }} sebesar Rp {{ '{:,}'.format(t.total_tagihan) }}. Mohon dibayar." target="_blank" class="btn btn-success btn-sm rounded-pill">
+                                <i class="fab fa-whatsapp me-1"></i> Kirim Tagihan
+                            </a>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Tombol Print Thermal (Tambahan) -->
+                        <div class="d-grid mt-2">
+                             <a href="/cetak_struk/{{ t.id }}" target="_blank" class="btn btn-dark btn-sm rounded-pill">
+                                <i class="fas fa-print me-1"></i> Cetak Struk
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% endfor %}
+    {% else %}
+        <div class="text-center py-5 opacity-50">
+            <i class="fas fa-clipboard-list fa-3x mb-2"></i>
+            <p class="small">Belum ada transaksi terbaru</p>
+        </div>
+    {% endif %}
+</div>
+<!-- MODAL PILIH TANGGAL LAPORAN WA -->
+<div class="modal fade" id="modalLaporanWA" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0 bg-success text-white">
+                <h6 class="modal-title fw-bold"><i class="fab fa-whatsapp"></i> Laporan Grup</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/laporan_wa" method="POST" class="modal-body">
+                <p class="small text-muted mb-3">Pilih rentang tanggal tagihan yang ingin dilaporkan ke grup:</p>
+                
+                <div class="mb-2">
+                    <label class="small fw-bold">Dari Tanggal</label>
+                    <input type="date" name="start_date" class="form-control" required>
+                </div>
+                <div class="mb-4">
+                    <label class="small fw-bold">Sampai Tanggal</label>
+                    <input type="date" name="end_date" class="form-control" required>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 rounded-pill fw-bold">
+                    Buat Laporan
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<!-- Header Merah (Monitoring) -->
+<div class="header-wallet pt-4 pb-4 mb-3 bg-danger">
+    <h4 class="fw-bold text-white text-center mb-0"><i class="fas fa-file-invoice-dollar"></i> Monitoring Tunggakan</h4>
+    <p class="text-white opacity-75 text-center small">Daftar pelanggan yang belum lunas</p>
+</div>
+
+<div class="container px-4">
+    
+    <!-- Cek apakah data ada -->
+    {% if not data %}
+    <div class="text-center py-5 text-muted">
+        <i class="fas fa-check-circle fa-4x mb-3 text-success"></i>
+        <h5>Luar Biasa!</h5>
+        <p>Tidak ada pelanggan yang menunggak saat ini.</p>
+        <a href="/" class="btn btn-outline-secondary rounded-pill mt-3">Kembali ke Dashboard</a>
+    </div>
+    {% else %}
+    
+    <div class="alert alert-warning small border-0 shadow-sm mb-4">
+        <i class="fas fa-info-circle me-1"></i> Data diurutkan dari nominal hutang terbesar.
+    </div>
+
+    <!-- Loop Data (Gunakan variabel 'd') -->
+    <div class="d-flex flex-column gap-3 mb-5">
+        {% for d in data %}
+        <div class="card border-0 shadow-sm rounded-4 p-3 border-start border-5 border-danger">
+            <div class="d-flex justify-content-between align-items-start">
+                
+                <!-- Bagian Kiri: Nama & Info -->
+                <div>
+                    <!-- Perbaikan disini: Menggunakan d.nama, bukan p.nama -->
+                    <h6 class="fw-bold text-dark mb-1">
+                        {{ d.nama }} 
+                        <span class="badge bg-secondary" style="font-size: 9px;">ID: {{ d.id }}</span>
+                    </h6>
+                    <small class="text-muted d-block" style="font-size: 11px;">{{ d.alamat }}</small>
+                    
+                    <div class="mt-2">
+                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger">
+                            {{ d.jumlah_bulan }} Bulan Menunggak
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Bagian Kanan: Total Hutang & Tombol -->
+                <div class="text-end">
+                    <h5 class="fw-bold text-danger mb-0">Rp {{ "{:,}".format(d.total_hutang).replace(',','.') }}</h5>
+                    
+                    <!-- List bulan singkat -->
+                    <small class="text-muted" style="font-size: 10px; display: block; max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        {{ d.periode_list }}
+                    </small>
+                    
+                    <!-- Tombol Lihat Detail -->
+                    <a href="/detail_tunggakan/{{ d.id }}" class="btn btn-sm btn-dark rounded-pill mt-2 fw-bold" style="font-size: 11px;">
+                        <i class="fas fa-eye me-1"></i> Rincian & Bayar
+                    </a>
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

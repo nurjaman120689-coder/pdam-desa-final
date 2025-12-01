@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PDAM Pintar</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --gradient-bg: linear-gradient(135deg, #0061ff 0%, #60efff 100%); }
+        body { background-color: #f4f7f9; font-family: 'Poppins', sans-serif; display: flex; justify-content: center; min-height: 100vh; margin: 0; }
+        .mobile-container { width: 100%; max-width: 480px; background: #ffffff; min-height: 100vh; position: relative; box-shadow: 0 0 50px rgba(0,0,0,0.1); padding-bottom: 100px; }
+        .header-wallet { background: var(--gradient-bg); padding: 50px 30px 80px 30px; border-bottom-left-radius: 40px; border-bottom-right-radius: 40px; color: white; position: relative; z-index: 1; }
+        .menu-grid-container { margin-top: -50px; padding: 0 25px; position: relative; z-index: 2; }
+        .card-menu { background: white; border-radius: 25px; box-shadow: 0 15px 35px rgba(0,97,255,0.1); padding: 25px; border: none; }
+        .card-transaksi { background: white; border-radius: 20px; padding: 15px; margin-bottom: 10px; border: 1px solid #f0f0f0; box-shadow: 0 4px 15px rgba(0,0,0,0.03); display: flex; justify-content: space-between; align-items: center; }
+        .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: white; border-top: 1px solid #f0f0f0; display: flex; justify-content: space-around; padding: 15px 0 20px 0; z-index: 1000; border-radius: 25px 25px 0 0; }
+        .nav-item { text-align: center; color: #b0b0b0; text-decoration: none; font-size: 10px; display: flex; flex-direction: column; align-items: center; }
+        .nav-item i { font-size: 22px; margin-bottom: 5px; transition: 0.3s; }
+        .nav-item.active { color: #0061ff; font-weight: 600; }
+        .nav-item.active i { transform: translateY(-5px); }
+        .modal-content { border-radius: 20px; border: none; }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <div class="alert alert-info shadow border-0 rounded-4 m-3 position-absolute top-0 start-0 end-0" style="z-index: 2000;">
+                <i class="fas fa-bell me-2"></i> {{ messages[0] }}
+                <button type="button" class="btn-close float-end" data-bs-dismiss="alert"></button>
+            </div>
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+        
+        <div class="bottom-nav">
+            <a href="/" class="nav-item {{ 'active' if request.path == '/' }}"><i class="fas fa-home"></i> Home</a>
+            <a href="/catat" class="nav-item {{ 'active' if request.path == '/catat' }}"><i class="fas fa-qrcode"></i> Catat</a>
+            <a href="/pelanggan" class="nav-item {{ 'active' if request.path == '/pelanggan' }}"><i class="fas fa-users"></i> Warga</a>
+            <a href="/keuangan" class="nav-item {{ 'active' if request.path == '/keuangan' }}"><i class="fas fa-chart-pie"></i> Kas</a>
+            
+            {% if session.role == 'admin' %}
+            <a href="/pengaturan" class="nav-item {{ 'active' if request.path == '/pengaturan' }}"><i class="fas fa-cog"></i> Set</a>
+            {% else %}
+            <a href="/logout" class="nav-item text-danger"><i class="fas fa-sign-out-alt"></i> Out</a>
+            {% endif %}
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

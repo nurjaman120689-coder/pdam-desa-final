@@ -1,0 +1,59 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="header-wallet pt-4 pb-3 mb-3 bg-primary">
+    <h5 class="fw-bold text-white text-center"><i class="fas fa-user-tie"></i> Team & Petugas</h5>
+</div>
+
+<div class="container">
+    <!-- Form Tambah -->
+    <div class="card border-0 shadow-sm p-3 mb-4 rounded-4">
+        <form method="POST" class="d-flex gap-2">
+            <input type="text" name="nama" class="form-control" placeholder="Nama Petugas" required>
+            <select name="jabatan" class="form-select w-50">
+                <option>Ketua</option><option>Bendahara</option><option>Teknisi</option><option>Pencatat</option>
+            </select>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i></button>
+        </form>
+    </div>
+
+    <!-- List Team -->
+    <div class="list-group">
+        {% for t in team %}
+        <div class="list-group-item d-flex justify-content-between align-items-center shadow-sm mb-2 border-0 rounded-3">
+            <div class="d-flex align-items-center">
+                <div class="bg-light rounded-circle p-2 me-3"><i class="fas fa-user text-secondary"></i></div>
+                <div><h6 class="mb-0 fw-bold">{{ t.nama }}</h6><small class="text-primary fw-bold">{{ t.jabatan }}</small></div>
+            </div>
+            <div>
+                <!-- Tombol Edit -->
+                <button class="btn btn-sm btn-light text-primary me-1" data-bs-toggle="modal" data-bs-target="#modalEditTeam{{ t.id }}"><i class="fas fa-pen"></i></button>
+                <!-- Tombol Hapus -->
+                <a href="/hapus_team/{{ t.id }}" class="btn btn-sm btn-light text-danger" onclick="return confirm('Hapus petugas ini?')"><i class="fas fa-trash"></i></a>
+            </div>
+        </div>
+
+        <!-- MODAL EDIT TEAM -->
+        <div class="modal fade" id="modalEditTeam{{ t.id }}" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+                <div class="modal-content">
+                    <div class="modal-header"><h6 class="modal-title fw-bold">Edit Petugas</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+                    <form action="/edit_team" method="POST" class="modal-body">
+                        <input type="hidden" name="id" value="{{ t.id }}">
+                        <div class="mb-2"><label class="small">Nama</label><input type="text" name="nama" value="{{ t.nama }}" class="form-control"></div>
+                        <div class="mb-3"><label class="small">Jabatan</label>
+                            <select name="jabatan" class="form-select">
+                                <option {% if t.jabatan=='Ketua' %}selected{% endif %}>Ketua</option>
+                                <option {% if t.jabatan=='Bendahara' %}selected{% endif %}>Bendahara</option>
+                                <option {% if t.jabatan=='Teknisi' %}selected{% endif %}>Teknisi</option>
+                                <option {% if t.jabatan=='Pencatat' %}selected{% endif %}>Pencatat</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 btn-sm rounded-pill">Update</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

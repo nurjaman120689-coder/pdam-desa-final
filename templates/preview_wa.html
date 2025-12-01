@@ -1,0 +1,32 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<div class="header-wallet pt-4 pb-5 bg-success text-center">
+    <h4 class="text-white fw-bold"><i class="fab fa-whatsapp"></i> Preview Laporan WA</h4>
+    <p class="text-white opacity-75 small">Periode: {{ start }} s/d {{ end }}</p>
+</div>
+
+<div class="container px-4" style="margin-top: -50px;">
+    <div class="card border-0 shadow-lg rounded-4 p-4">
+        
+        <div class="alert alert-warning small">
+            <i class="fas fa-info-circle me-1"></i> 
+            Periksa tampilan laporan di bawah ini. Jika sudah benar, klik tombol <b>Kirim ke Grup</b>.
+        </div>
+
+        <!-- Area Preview Teks (Pre-formatted) -->
+        <div class="bg-light p-3 rounded border mb-4" style="white-space: pre-wrap; font-family: monospace; font-size: 12px; max-height: 400px; overflow-y: auto;">{{ pesan }}</div>
+
+        <div class="d-grid gap-2">
+            <!-- Tombol Kirim ke WA -->
+            <a href="{{ link_wa }}" target="_blank" class="btn btn-success rounded-pill fw-bold py-2 shadow">
+                <i class="fab fa-whatsapp me-2"></i> KIRIM KE GRUP WA
+            </a>
+            
+            <a href="/" class="btn btn-outline-secondary rounded-pill fw-bold">Kembali ke Dashboard</a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

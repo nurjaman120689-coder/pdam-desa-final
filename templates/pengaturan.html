@@ -1,0 +1,139 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="header-wallet pt-4 pb-4 mb-3" style="background: #343a40;">
+    <h4 class="fw-bold text-white text-center mb-0"><i class="fas fa-cog"></i> Pengaturan</h4>
+</div>
+
+<div class="container px-4 pb-5">
+    
+    <!-- 1. CARD SETTING HARGA (Tetap) -->
+    <div class="card border-0 shadow rounded-4 p-4 mb-4">
+        <h6 class="fw-bold mb-3 border-bottom pb-2">Tarif & Biaya</h6>
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label fw-bold small text-muted">Tarif Air Per Kubik</label>
+                <div class="input-group">
+                    <span class="input-group-text border-0 bg-light fw-bold">Rp</span>
+                    <input type="number" name="tarif" value="{{ conf.tarif_per_kubik }}" class="form-control border-0 bg-light fw-bold text-dark">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold small text-muted">Iuran Bulanan</label>
+                <div class="input-group">
+                    <span class="input-group-text border-0 bg-light fw-bold">Rp</span>
+                    <input type="number" name="iuran" value="{{ conf.iuran_bulanan }}" class="form-control border-0 bg-light fw-bold text-dark">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold small text-muted">Diskon Member GOLD</label>
+                <div class="input-group">
+                    <span class="input-group-text border-0 bg-warning bg-opacity-25 text-warning fw-bold">Rp</span>
+                    <input type="number" name="diskon" value="{{ conf.diskon_gold }}" class="form-control border-0 bg-light fw-bold text-dark">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-dark w-100 rounded-pill py-2 fw-bold shadow-sm">Simpan Perubahan</button>
+        </form>
+    </div>
+
+    <!-- 2. MANAJEMEN USER (TABEL LENGKAP) -->
+    <div class="card border-0 shadow rounded-4 p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+            <h6 class="fw-bold mb-0">Manajemen Akun</h6>
+            <button class="btn btn-sm btn-primary rounded-pill fw-bold" data-bs-toggle="collapse" data-bs-target="#formTambahUser">
+                <i class="fas fa-plus"></i> Baru
+            </button>
+        </div>
+        
+        <!-- Form Tambah User (Collapse) -->
+        <div class="collapse mb-3" id="formTambahUser">
+            <div class="bg-light p-3 rounded-3">
+                <form action="/tambah_user" method="POST">
+                    <div class="mb-2"><input type="text" name="username" class="form-control form-control-sm" placeholder="Username Baru" required></div>
+                    <div class="mb-2"><input type="text" name="password" class="form-control form-control-sm" placeholder="Password" required></div>
+                    <div class="mb-2">
+                        <select name="role" class="form-select form-select-sm">
+                            <option value="petugas">Petugas</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 btn-sm fw-bold">Simpan User</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tabel List User -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light small">
+                    <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th class="text-end">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td class="fw-bold">{{ u.username }}</td>
+                        <td>
+                            <span class="badge {{ 'bg-danger' if u.role=='admin' else 'bg-info' }} rounded-pill" style="font-size: 10px;">
+                                {{ u.role|upper }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <!-- Tombol Edit (Modal) -->
+                            <button class="btn btn-sm btn-light text-primary border" data-bs-toggle="modal" data-bs-target="#modalEditUser{{ loop.index }}">
+                                <i class="fas fa-pen"></i>
+                            </button>
+                            
+                            <!-- Tombol Hapus -->
+                            {% if u.username != 'admin' %}
+                            <a href="/hapus_user/{{ u.username }}" class="btn btn-sm btn-light text-danger border" onclick="return confirm('Hapus user {{ u.username }}?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    <!-- MODAL EDIT USER (Looping) -->
+                    <div class="modal fade" id="modalEditUser{{ loop.index }}" tabindex="-1">
+                        <div class="modal-dialog modal-dialog-centered modal-sm">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h6 class="modal-title fw-bold">Edit User: {{ u.username }}</h6>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <form action="/edit_user" method="POST" class="modal-body">
+                                    <input type="hidden" name="username" value="{{ u.username }}">
+                                    
+                                    <div class="mb-2">
+                                        <label class="small fw-bold">Ganti Password</label>
+                                        <input type="text" name="password" class="form-control form-control-sm" placeholder="Kosongkan jika tidak ubah">
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="small fw-bold">Role</label>
+                                        <select name="role" class="form-select form-select-sm">
+                                            <option value="petugas" {% if u.role=='petugas' %}selected{% endif %}>Petugas</option>
+                                            <option value="admin" {% if u.role=='admin' %}selected{% endif %}>Admin</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-primary w-100 btn-sm rounded-pill fw-bold">Update Data</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- End Modal -->
+
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <a href="/logout" class="btn btn-outline-danger w-100 rounded-pill fw-bold mb-3">
+        <i class="fas fa-sign-out-alt me-1"></i> Keluar Aplikasi
+    </a>
+</div>
+{% endblock %}

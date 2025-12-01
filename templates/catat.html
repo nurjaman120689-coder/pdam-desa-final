@@ -1,0 +1,188 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="bg-white p-4 pb-2 border-bottom shadow-sm sticky-top" style="z-index: 10;">
+    <h5 class="fw-bold mb-0">Catat Meteran</h5>
+</div>
+
+<div class="container p-3 mb-5">
+    
+    <!-- CARD INPUT DATA -->
+    <div class="card border-0 shadow-sm p-3 mb-4 rounded-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold mb-0 text-primary">Input Baru</h6>
+            <button class="btn btn-sm btn-light" data-bs-toggle="collapse" data-bs-target="#formInput">
+                <i class="fas fa-chevron-down"></i>
+            </button>
+        </div>
+        <div class="collapse show" id="formInput">
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="small fw-bold text-muted">PELANGGAN</label>
+                    <select name="pelanggan_id" class="form-select fw-bold bg-light border-0" required>
+                        <option value="" disabled selected>-- Pilih --</option>
+                        {% for p in pelanggan %}
+                        <option value="{{ p.id }}">{{ p.nama }} ({{ p.jenis_member }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="small fw-bold text-muted">METER AKHIR</label>
+                    <input type="number" name="meter_akhir" class="form-control fw-bold bg-light border-0" required>
+                </div>
+                <div class="d-flex gap-2 mb-4">
+                    <div class="form-check form-switch bg-light p-2 rounded border w-50">
+                        <input class="form-check-input ms-0 me-2" type="checkbox" name="pakai_iuran" checked>
+                        <label class="small fw-bold">Iuran</label>
+                    </div>
+                    <div class="form-check form-switch bg-light p-2 rounded border w-50">
+                        <input class="form-check-input ms-0 me-2" type="checkbox" name="langsung_lunas">
+                        <label class="small fw-bold">Lunas</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 rounded-pill shadow fw-bold">SIMPAN DATA</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOMBOL FILTER -->
+    <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
+        <h6 class="fw-bold mb-0">Riwayat Input</h6>
+        <button class="btn btn-sm btn-outline-dark rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#modalFilter">
+            <i class="fas fa-filter me-1"></i> Filter
+            {% if f_status %}<span class="badge bg-dark ms-1">{{ f_status }}</span>{% endif %}
+        </button>
+    </div>
+
+    <!-- LIST RIWAYAT -->
+    <div class="d-flex flex-column gap-2 pb-5">
+        {% if history %}
+            {% for h in history %}
+            <div class="card border-0 shadow-sm rounded-3 p-3 w-100">
+                <div class="d-flex justify-content-between align-items-center">
+                    
+                    <!-- Kiri: Info -->
+                    <div role="button" data-bs-toggle="modal" data-bs-target="#modalDetail{{ h.id }}">
+                        <h6 class="mb-0 fw-bold text-dark">{{ h.nama }}</h6>
+                        <small class="text-muted d-block" style="font-size: 11px;">
+                            {{ h.bulan }} • Pakai: {{ h.pemakaian }}m³
+                        </small>
+                    </div>
+
+                    <!-- Kanan: Status & Menu -->
+                    <div class="text-end">
+                        <span role="button" data-bs-toggle="modal" data-bs-target="#modalStatus{{ h.id }}" 
+                              class="badge {{ 'bg-success' if h.status == 'LUNAS' else 'bg-danger' }} mb-1">
+                            {{ h.status }} <i class="fas fa-pen ms-1" style="font-size: 8px;"></i>
+                        </span>
+                        
+                        <!-- NEW: Tombol Aksi (Print Ada Disini) -->
+                        <div class="d-flex justify-content-end gap-1 mt-1">
+                            <!-- Tombol Print -->
+                            <a href="/cetak_struk/{{ h.id }}" target="_blank" class="btn btn-sm btn-dark py-0 px-2 rounded-2" title="Cetak Struk">
+                                <i class="fas fa-print" style="font-size: 12px;"></i>
+                            </a>
+
+                            <!-- Tombol Edit Meteran -->
+                            <button class="btn btn-sm btn-light border py-0 px-2 rounded-2" data-bs-toggle="modal" data-bs-target="#modalEditData{{ h.id }}">
+                                <i class="fas fa-edit text-warning" style="font-size: 12px;"></i>
+                            </button>
+
+                            <!-- Tombol Hapus (Admin Only) -->
+                            {% if session.role == 'admin' %}
+                            <a href="/hapus_tagihan/{{ h.id }}" class="btn btn-sm btn-light border py-0 px-2 rounded-2" onclick="return confirm('Hapus?')">
+                                <i class="fas fa-trash text-danger" style="font-size: 12px;"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODAL DETAIL -->
+            <div class="modal fade" id="modalDetail{{ h.id }}" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                    <div class="modal-content border-0">
+                        <div class="modal-header border-0 pb-0"><h6 class="modal-title fw-bold">Rincian</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+                        <div class="modal-body">
+                            <div class="text-center mb-3"><h5 class="fw-bold mb-0 text-primary">Rp {{ "{:,}".format(h.total_tagihan) }}</h5><small class="text-muted">{{ h.tanggal }}</small></div>
+                            <ul class="list-group list-group-flush small mb-3">
+                                <li class="list-group-item d-flex justify-content-between px-0"><span>Awal</span> <strong>{{ h.meter_awal }}</strong></li>
+                                <li class="list-group-item d-flex justify-content-between px-0"><span>Akhir</span> <strong>{{ h.meter_akhir }}</strong></li>
+                                <li class="list-group-item d-flex justify-content-between px-0"><span>Pakai</span> <strong>{{ h.pemakaian }} m³</strong></li>
+                            </ul>
+                            {% if h.no_hp %}
+                            <div class="d-grid"><a href="https://wa.me/{{ h.no_hp }}?text=Tagihan Air Rp {{'{:,}'.format(h.total_tagihan)}}" target="_blank" class="btn btn-success btn-sm rounded-pill fw-bold"><i class="fab fa-whatsapp me-1"></i> Kirim WA</a></div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODAL EDIT METERAN -->
+            <div class="modal fade" id="modalEditData{{ h.id }}" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                    <div class="modal-content">
+                        <div class="modal-header"><h6 class="modal-title fw-bold">Revisi Meteran</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+                        <form action="/edit_tagihan" method="POST" class="modal-body"><input type="hidden" name="id" value="{{ h.id }}"><div class="mb-2"><label class="small fw-bold">Awal</label><input type="number" name="meter_awal" value="{{ h.meter_awal }}" class="form-control"></div><div class="mb-3"><label class="small fw-bold">Akhir</label><input type="number" name="meter_akhir" value="{{ h.meter_akhir }}" class="form-control fw-bold"></div><button type="submit" class="btn btn-primary w-100 rounded-pill fw-bold">Simpan</button></form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODAL EDIT STATUS -->
+            <div class="modal fade" id="modalStatus{{ h.id }}" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                    <div class="modal-content">
+                        <div class="modal-header"><h6 class="modal-title fw-bold">Status</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+                        <form action="/update_status_tagihan" method="POST" class="modal-body text-center"><input type="hidden" name="id" value="{{ h.id }}"><div class="d-grid gap-2"><button type="submit" name="status" value="LUNAS" class="btn btn-success rounded-pill fw-bold">SET LUNAS</button><button type="submit" name="status" value="BELUM BAYAR" class="btn btn-outline-danger rounded-pill fw-bold">SET HUTANG</button></div></form>
+                    </div>
+                </div>
+            </div>
+
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-5 opacity-50"><i class="fas fa-search fa-3x mb-2"></i><p class="small">Data tidak ditemukan</p></div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- MODAL FILTER (UPDATED: RANGE DATE) -->
+<!-- MODAL FILTER (FIXED) -->
+<div class="modal fade" id="modalFilter" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0">
+                <h6 class="modal-title fw-bold">Filter Lanjutan</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <!-- METHOD HARUS GET -->
+            <form method="GET" action="/catat" class="modal-body">
+                
+                <!-- Filter Tanggal -->
+                <div class="mb-2">
+                    <label class="small fw-bold text-muted">Dari Tanggal</label>
+                    <input type="date" name="start_date" value="{{ f_start or '' }}" class="form-control bg-light border-0">
+                </div>
+                <div class="mb-3">
+                    <label class="small fw-bold text-muted">Sampai Tanggal</label>
+                    <input type="date" name="end_date" value="{{ f_end or '' }}" class="form-control bg-light border-0">
+                </div>
+
+                <!-- Filter Status (Perbaikan Logic Selected) -->
+                <div class="mb-4">
+                    <label class="small fw-bold text-muted">Status Bayar</label>
+                    <select name="status" class="form-select bg-light border-0 fw-bold">
+                        <option value="Semua" {% if not f_status or f_status == 'Semua' %}selected{% endif %}>-- Semua Status --</option>
+                        <option value="LUNAS" {% if f_status == 'LUNAS' %}selected{% endif %}>Sudah Lunas</option>
+                        <option value="BELUM BAYAR" {% if f_status == 'BELUM BAYAR' %}selected{% endif %}>Belum Bayar</option>
+                    </select>
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-dark rounded-pill fw-bold">Terapkan Filter</button>
+                    <a href="/catat" class="btn btn-link text-muted btn-sm mt-2 text-decoration-none">Reset Filter</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

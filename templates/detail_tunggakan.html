@@ -1,0 +1,80 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<!-- Header & Tombol Kembali -->
+<div class="bg-white p-4 border-bottom shadow-sm sticky-top">
+    <div class="d-flex align-items-center">
+        <a href="/tunggakan" class="btn btn-sm btn-light rounded-circle me-3 border">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <div>
+            <h6 class="fw-bold mb-0">Rincian Tunggakan</h6>
+            <small class="text-muted">{{ p.nama }} (ID: {{ p.id }})</small>
+        </div>
+    </div>
+</div>
+
+<div class="container p-4 mb-5">
+    
+    <!-- CARD TOTAL HUTANG (Merah Besar) -->
+    <div class="card bg-danger text-white border-0 shadow rounded-4 p-4 mb-4 text-center">
+        <small class="opacity-75">Total Harus Dibayar</small>
+        
+        <!-- Hitung total otomatis di HTML -->
+        {% set total_semua = tagihan | sum(attribute='total_tagihan') %}
+        
+        <h2 class="fw-bold mt-1">Rp {{ "{:,}".format(total_semua).replace(',','.') }}</h2>
+        <p class="small opacity-75 mb-3">{{ tagihan|length }} Tagihan Tertunda</p>
+        
+        <!-- Tombol Bayar Lunas Semua -->
+        <a href="/bayar_semua_tunggakan/{{ p.id }}" class="btn btn-light text-danger fw-bold rounded-pill w-100 shadow-sm" onclick="return confirm('Lunasi semua tagihan senilai Rp {{ '{:,}'.format(total_semua) }}?')">
+            <i class="fas fa-check-double me-1"></i> LUNASI SEMUA SEKALIGUS
+        </a>
+    </div>
+
+    <!-- LIST RINCIAN PER BULAN -->
+    <h6 class="fw-bold mb-3 small text-muted">Rincian Per Bulan</h6>
+    <div class="d-flex flex-column gap-2">
+        {% for t in tagihan %}
+        <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="fw-bold text-dark d-block">{{ t.bulan }} {{ t.tahun }}</span>
+                    <small class="text-muted">Pakai: {{ t.pemakaian }} m³</small>
+                </div>
+                <div class="text-end">
+                    <span class="fw-bold text-danger d-block">Rp {{ "{:,}".format(t.total_tagihan).replace(',','.') }}</span>
+                    
+                    <!-- Tombol Bayar Satuan (Hanya bulan ini) -->
+                    <form action="/update_status_tagihan" method="POST" style="display:inline;">
+                        <input type="hidden" name="id" value="{{ t.id }}">
+                        <input type="hidden" name="status" value="LUNAS">
+                        <button type="submit" class="badge bg-light text-danger border border-danger text-decoration-none mt-1 fw-normal" style="cursor:pointer;" onclick="return confirm('Bayar tagihan bulan {{t.bulan}} saja?')">
+                            Bayar Ini Saja
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- FITUR KIRIM TAGIHAN KE WA -->
+    {% if p.no_hp %}
+    <div class="d-grid mt-4">
+        <!-- Susun Pesan WA Otomatis -->
+        {% set pesan = "Halo Bpk/Ibu " + p.nama + ", Berikut rincian tunggakan air Anda:%0a" %}
+        {% for t in tagihan %}
+            {% set pesan = pesan + "- " + t.bulan + " " + (t.tahun|string) + ": Rp " + ("{:,}".format(t.total_tagihan).replace(',','.')) + "%0a" %}
+        {% endfor %}
+        {% set pesan = pesan + "%0a*TOTAL TUNGGAKAN: Rp " + ("{:,}".format(total_semua).replace(',','.')) + "*" %}
+        {% set pesan = pesan + "%0a%0aMohon segera dilakukan pembayaran. Terima kasih." %}
+        
+        <a href="https://wa.me/{{ p.no_hp }}?text={{ pesan }}" target="_blank" class="btn btn-success rounded-pill fw-bold shadow-sm">
+            <i class="fab fa-whatsapp me-2"></i> Kirim Tagihan ke WA
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

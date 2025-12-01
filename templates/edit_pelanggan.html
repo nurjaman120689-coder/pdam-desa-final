@@ -1,0 +1,59 @@
+{% extends 'layout.html' %}
+{% block content %}
+
+<!-- Header Edit -->
+<div class="header-wallet shadow-sm pt-4 pb-4 mb-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <h4 class="fw-bold text-white text-center mb-0"><i class="fas fa-user-edit"></i> Edit Data Warga</h4>
+</div>
+
+<div class="container px-4">
+    <div class="card border-0 shadow-lg rounded-4 p-4 mb-4">
+        
+        <form method="POST">
+            <!-- ID Pelanggan (Tidak Bisa Diedit / Readonly) -->
+            <div class="mb-3">
+                <label class="small fw-bold text-muted">ID Pelanggan (Tetap)</label>
+                <input type="text" value="{{ p.id }}" class="form-control bg-secondary bg-opacity-10 fw-bold border-0" readonly disabled>
+            </div>
+
+            <!-- Nama -->
+            <div class="mb-3">
+                <label class="small fw-bold text-muted">Nama Lengkap</label>
+                <input type="text" name="nama" value="{{ p.nama }}" class="form-control bg-light border-0 fw-bold" required>
+            </div>
+
+            <!-- Alamat -->
+            <div class="mb-3">
+                <label class="small fw-bold text-muted">Alamat</label>
+                <textarea name="alamat" class="form-control bg-light border-0" rows="2" required>{{ p.alamat }}</textarea>
+            </div>
+
+            <!-- No HP & Tipe (Baris Sejajar) -->
+            <div class="row mb-4">
+                <div class="col-6">
+                    <label class="small fw-bold text-muted">No HP (WA)</label>
+                    <input type="text" name="no_hp" value="{{ p.no_hp or '' }}" class="form-control bg-light border-0" placeholder="08...">
+                </div>
+                <div class="col-6">
+                    <label class="small fw-bold text-muted">Tipe Member</label>
+                    <select name="jenis" class="form-select bg-light border-0 fw-bold">
+                        <option value="REGULAR" {% if p.jenis_member == 'REGULAR' %}selected{% endif %}>REGULAR</option>
+                        <option value="GOLD" {% if p.jenis_member == 'GOLD' %}selected{% endif %}>GOLD</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Tombol Aksi -->
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary rounded-pill fw-bold shadow-sm py-2">
+                    <i class="fas fa-save me-1"></i> SIMPAN PERUBAHAN
+                </button>
+                <a href="/pelanggan" class="btn btn-light rounded-pill fw-bold text-secondary border">
+                    Batal
+                </a>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

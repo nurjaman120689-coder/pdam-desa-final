@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <title>Cetak Struk</title>
+    <style>
+        body { font-family: 'Courier New', Courier, monospace; width: 300px; margin: 20px auto; border: 1px solid #000; padding: 10px; }
+        .text-center { text-align: center; }
+        .line { border-bottom: 1px dashed #000; margin: 10px 0; }
+        .row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+        .btn-print { display: block; width: 100%; margin-top: 20px; padding: 10px; background: #000; color: #fff; text-decoration: none; text-align: center; }
+        @media print { .btn-print { display: none; } body { border: none; margin: 0; } }
+    </style>
+</head>
+<body>
+    <div class="text-center">
+        <h3>PDAM DESA MAKMUR</h3>
+        <p>Bukti Pembayaran Tagihan Air</p>
+    </div>
+    <div class="line"></div>
+    
+    <div class="row"><span>Pelanggan</span> <span>{{ t.nama }}</span></div>
+    <div class="row"><span>Bulan/Thn</span> <span>{{ t.bulan }} {{ t.tahun }}</span></div>
+    <div class="row"><span>Meter Awal</span> <span>{{ t.meter_awal }}</span></div>
+    <div class="row"><span>Meter Akhir</span> <span>{{ t.meter_akhir }}</span></div>
+    <div class="row"><span>Pakai</span> <span>{{ t.pemakaian }} m3</span></div>
+    
+    <div class="line"></div>
+    
+    <div class="row"><span>Biaya Air</span> <span>Rp {{ "{:,}".format(t.total_tagihan - conf.iuran_bulanan) }}</span></div>
+    <div class="row"><span>Abonemen</span> <span>Rp {{ "{:,}".format(conf.iuran_bulanan) }}</span></div>
+    <div class="row"><strong>TOTAL</strong> <strong>Rp {{ "{:,}".format(t.total_tagihan) }}</strong></div>
+    
+    <div class="line"></div>
+    <div class="text-center">
+        <p>Status: <strong>LUNAS</strong></p>
+        <small>Terima Kasih</small>
+    </div>
+
+    <a href="#" onclick="window.print()" class="btn-print">CETAK / PRINT</a>
+</body>
+</html>

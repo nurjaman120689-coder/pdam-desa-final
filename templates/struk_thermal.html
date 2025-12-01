@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cetak Struk</title>
+    <style>
+        body { font-family: sans-serif; background: #eee; display: flex; flex-direction: column; align-items: center; padding-top: 20px; }
+        .card { background: white; padding: 20px; border-radius: 10px; width: 90%; max-width: 300px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        
+        /* Gaya Tombol Cetak */
+        .btn-print { 
+            display: block; width: 100%; padding: 15px; 
+            background: #28a745; color: white; 
+            border-radius: 50px; font-weight: bold; font-size: 16px;
+            text-decoration: none; text-align: center;
+            box-shadow: 0 4px 6px rgba(40, 167, 69, 0.3);
+            margin-top: 20px;
+        }
+        
+        .btn-back { 
+            display: block; width: 100%; padding: 12px; margin-top: 10px;
+            background: #6c757d; color: white; 
+            border-radius: 50px; font-weight: bold; text-decoration: none; text-align: center;
+        }
+        
+        .preview-text { 
+            font-family: monospace; text-align: left; white-space: pre; 
+            background: #f8f9fa; padding: 10px; border: 1px dashed #ccc; 
+            font-size: 12px; margin-top: 10px; overflow-x: hidden;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h3>Siap Cetak</h3>
+        <p class="small text-muted">Pastikan RawBT sudah terinstall.</p>
+        
+        <!-- Preview -->
+        <div class="preview-text" id="previewArea">Memuat data...</div>
+
+        <!-- TOMBOL CETAK (LINK LANGSUNG) -->
+        <a href="#" id="linkCetak" class="btn-print">
+            🖨️ CETAK SEKARANG
+        </a>
+        
+        <a href="/" class="btn-back">KEMBALI</a>
+    </div>
+
+    <script>
+        // 1. DATA DARI PYTHON
+        var nama = "{{ t.nama }}";
+        var periode = "{{ t.bulan }} {{ t.tahun }}";
+        var awal = "{{ t.meter_awal }}";
+        var akhir = "{{ t.meter_akhir }}";
+        var pakai = "{{ t.pemakaian }} m3";
+        var total = "Rp {{ '{:,}'.format(t.total_tagihan).replace(',','.') }}";
+        var status = "{{ t.status }}";
+        var tanggal = "{{ t.tanggal }}";
+
+        // 2. FUNGSI FORMATTING
+        function garis() { return "--------------------------------\n"; }
+        
+        function rataKanan(label, value) {
+            var maxChar = 32; 
+            var spaceNeeded = maxChar - label.length - value.length;
+            if (spaceNeeded < 0) spaceNeeded = 1;
+            return label + " ".repeat(spaceNeeded) + value + "\n";
+        }
+
+        function tengah(text) {
+            var maxChar = 32;
+            var padding = Math.floor((maxChar - text.length) / 2);
+            if (padding < 0) padding = 0;
+            return " ".repeat(padding) + text + "\n";
+        }
+
+        // 3. SUSUN TEKS STRUK
+        var struk = "";
+        struk += tengah("PDAM DESA");
+        struk += tengah("Bukti Pembayaran");
+        struk += tengah(tanggal);
+        struk += garis();
+        struk += "Pelanggan : " + nama + "\n";
+        struk += "Periode   : " + periode + "\n";
+        struk += garis();
+        struk += rataKanan("Meter Awal", awal);
+        struk += rataKanan("Meter Akhir", akhir);
+        struk += rataKanan("Pemakaian", pakai);
+        struk += garis();
+        struk += rataKanan("TOTAL", total);
+        struk += garis();
+        struk += tengah(status);
+        struk += "\n";
+        struk += tengah("Terima Kasih");
+        struk += "\n\n"; 
+
+        // Tampilkan Preview
+        document.getElementById("previewArea").innerText = struk;
+
+        // 4. BUAT LINK RAWBT (INI KUNCINYA)
+        // Kita encode struk agar bisa masuk ke URL
+        var encodedStruk = encodeURIComponent(struk);
+        
+        // Update href pada tombol link
+        document.getElementById("linkCetak").href = "rawbt:" + encodedStruk;
+
+    </script>
+
+</body>
+</html>
